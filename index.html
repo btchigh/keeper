@@ -580,6 +580,46 @@
       margin-top: 8px;
     }
     .btn-primary { background: var(--blue); color: #fff; }
+
+    .currency-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #232229;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--divider);
+    }
+    .curr-opt {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .curr-opt.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .usd-bal-svg {
+      width: 24.5px;
+      height: 39px;
+      vertical-align: -4.5px;
+      margin-right: 11px;
+      display: inline-block;
+    }
+    .usd-sm-svg {
+      width: 7.6px;
+      height: 12.2px;
+      vertical-align: -1.6px;
+      margin-right: 2.5px;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -627,7 +667,7 @@
     <main id="scrollArea">
       <section class="balance-wrap">
         <div class="balance-line">
-          <div class="balance-amount" id="totalBalance">26 968<span class="balance-frac">,43</span> ₽</div>
+          <div class="balance-amount" id="totalBalance"><svg class="usd-bal-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13" y="0.3" width="4.9" height="6.1"/><rect x="13" y="42.1" width="4.9" height="5.8"/><path d="M23.2 16.1C22.7 12.6 19.7 10.7 15.3 10.7C10.7 10.7 7.8 12.7 7.8 15.9C7.8 19 10.4 20.1 16.2 21.5C24.3 23.4 28.8 26.2 28.8 32.3C28.8 38.9 23.4 42.9 15 42.9C6.4 42.9 0.8 38.6 0.7 31.1L6.2 31.1C6.6 35.1 10.1 37.3 15.1 37.3C20.2 37.3 23 35.3 23 32.3C23 29 20.4 27.9 14.4 26.4C6.4 24.5 2.1 21.6 2.1 15.8C2.1 9.4 7.4 5.4 15.4 5.4C23.4 5.4 28.5 9.5 28.7 16.1Z"/></svg>324<span class="balance-frac">,95</span></div>
           <img class="battery-img" src="data:image/png;base64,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" alt="" />
         </div>
         <div class="address-row" id="addressBtn">
@@ -701,14 +741,14 @@
                   <img class="verified-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAE6klEQVR42j2Vy2+dVxXFf3uf853v3s++fuXabm0TuZHiUjcNSR9q2lKUCkHKAJjBf8cYJoEJRVUGlIi3BE1btaWlJCHOw3Ga1I/7+B7nnM3ADoOtPdlaS1raay1ZHa7jRADIgAkYCpIBIws4X5AzpCiIQaEZsmEmiBh2cotkxDIAHhTMAWCaMclkMiaQcZgobe7RtZmUkvW9StAM1mKWENFjUJ4uPQYWMU74MCCJElVJFCfTMwuzbJw9S6/XY+/ebft67xZBvITgsdgQaFESeoKfRfGIEa3BnAJC0pJWK2uoyDaDX1zn+Ytvce7VS2SF3fu3+Ocffsd456aNHYgdMG/7UlmDZcNUyAbyzMo6UTNZHUZJqzM2PPMdzl+6QqOL0BtSnXqWGk8CnETSaI802Sc3Iw7vfs7NP/2G0DwSSS2qQj7WGARPtgJzs9Zf2uTld35GOdyi0AGNVUyTYi4QY0K8w1dzlFWN18TycB03fcxHH1y1uVBKSlPEuWNZkkEThcYqivnTNH6ZI+YYMcvESjrXo06CFBV1B+JmaFLFJM8wdYuk3iq5GjKKgi8HmAlqAlJ4pNe3WitmVk7TW1qnpiCKp44dLREJ0NkEHxIpjqmqwLSDVgfMrm8jc5uksGjjNmMomhGaJFhY4MLbV3jpjR8wkR6d9mij0av6ZAwjUviWIh8y3b/D7u3PKTxkV7Kwsc1b7/6c2eVNOinNuYCCR9y8fevsy5y79C5tucyUWVor6YcKOqNwgUKgiGO+3vmU61d/wd/e/xX1N/cJITClYrh5nlff/CG96hQpGh5TDMWy0ETDgifnTCCz//A2LrcMl+eJzSGPH9ziH9feg2bE1msXmF9coG46QqiopwfHLkwRM8MnzUiu5dGD2/bw7pcsnZmjyp7R0QE3rl+le3STy997haDKh7//I4wiW+/8iOfOv06qlohtxscxafKEe7c+oZ3uSd/Ssf+s64iTEV/+62M0t6g1VMHx3OYatEd88N6vuX7tt8SjERe/f4Wti29Qu1mmEbIBKfLk4T2++OwGpYPCKaoGhThyFyFlsoC5gKsWOHvuTV54+ydgp6ibihcv/5TT26/TaJ9EAVnw2XBiiAihqHBaWowRL4BYovTG2qkFekSa1NKpI7uK0y+8xmB+hdy1rG1uUWuJ+AGawJqWmSBoU7O6NKBfBuontcx4h1cipmDxiDTeY0BDY1NEShrzEOYZnnkREaGNQsLTtYZTpecFaQ5YLDp2H92lmxxSlgWSazwYQsTiWL768C9W18LKty8xv7FNf7DCOEGT5SQVBQHIGZ87CpkQD3e48dl1dj79M3l6gJNIjC2yurKBoTQozs/bYRuwuXVOX/guFy//mLH2EQ10CYqijxqklNB4yOP/fsLf3/8lPP43sxxJj0TONUV4GkKaCRi5O5RZ12M6uW97X/yV3bVlNrdfoe6gS5l2FAm9Hv1QMJ084M7H1+DgP8yxL32bAIqTTNtG5JnVDRItqpCjgQSSDqipbGZ1k83nX2I6nXLn7g51XbP+7BrD4ZBvdu+w99VHhHggwSbHchJIAkkzsrK8Bi7hVSAmkgnqKjoLjJOnw5mQ8V5xCE3sUFcQJEoZR/RdgtQevymBLJAFfAZcLkk54/GoRYgdXoVBobQ5ydPylGwEMqbp2L6aaMmgAZD/951Y4n/4koyw2Vi0nQAAAABJRU5ErkJggg==" alt="" />
                 </div>
                 <div class="token-sub-line">
-                  <span class="token-price">66,73 ₽</span>
-                  <span class="token-pct pos">+14.12%</span>
+                  <span class="token-price"><svg class="usd-sm-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13.5" y="0.4" width="3.9" height="6"/><rect x="13.5" y="42" width="3.9" height="5.8"/><path d="M24 16C23.4 12.1 20.1 9.8 15.3 9.8C10.3 9.8 6.9 12.1 6.9 15.8C6.9 19.4 9.9 20.8 16.1 22.3C24 24.2 28.5 26.8 28.5 32.4C28.5 38.7 23.2 42.6 15.1 42.6C6.7 42.6 1.3 38.4 1.2 31.3L5.5 31.3C5.9 35.7 9.7 38.2 15.1 38.2C20.7 38.2 23.9 35.9 23.9 32.5C23.9 28.8 20.9 27.4 14.6 25.9C6.7 24 2.4 21.3 2.4 15.8C2.4 9.6 7.6 5.6 15.4 5.6C23.2 5.6 28.1 9.5 28.3 16Z"/></svg>0,802</span>
+                  <span class="token-pct pos">+11.24%</span>
                 </div>
               </div>
             </div>
             <div class="token-right">
               <div class="token-qty">178,14</div>
-              <div class="token-fiat">11 888,47 ₽</div>
+              <div class="token-fiat"><svg class="usd-sm-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13.5" y="0.4" width="3.9" height="6"/><rect x="13.5" y="42" width="3.9" height="5.8"/><path d="M24 16C23.4 12.1 20.1 9.8 15.3 9.8C10.3 9.8 6.9 12.1 6.9 15.8C6.9 19.4 9.9 20.8 16.1 22.3C24 24.2 28.5 26.8 28.5 32.4C28.5 38.7 23.2 42.6 15.1 42.6C6.7 42.6 1.3 38.4 1.2 31.3L5.5 31.3C5.9 35.7 9.7 38.2 15.1 38.2C20.7 38.2 23.9 35.9 23.9 32.5C23.9 28.8 20.9 27.4 14.6 25.9C6.7 24 2.4 21.3 2.4 15.8C2.4 9.6 7.6 5.6 15.4 5.6C23.2 5.6 28.1 9.5 28.3 16Z"/></svg>142,93</div>
             </div>
           </div>
 
@@ -722,14 +762,14 @@
                   <img class="verified-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAE6klEQVR42j2Vy2+dVxXFf3uf853v3s++fuXabm0TuZHiUjcNSR9q2lKUCkHKAJjBf8cYJoEJRVUGlIi3BE1btaWlJCHOw3Ga1I/7+B7nnM3ADoOtPdlaS1raay1ZHa7jRADIgAkYCpIBIws4X5AzpCiIQaEZsmEmiBh2cotkxDIAHhTMAWCaMclkMiaQcZgobe7RtZmUkvW9StAM1mKWENFjUJ4uPQYWMU74MCCJElVJFCfTMwuzbJw9S6/XY+/ebft67xZBvITgsdgQaFESeoKfRfGIEa3BnAJC0pJWK2uoyDaDX1zn+Ytvce7VS2SF3fu3+Ocffsd456aNHYgdMG/7UlmDZcNUyAbyzMo6UTNZHUZJqzM2PPMdzl+6QqOL0BtSnXqWGk8CnETSaI802Sc3Iw7vfs7NP/2G0DwSSS2qQj7WGARPtgJzs9Zf2uTld35GOdyi0AGNVUyTYi4QY0K8w1dzlFWN18TycB03fcxHH1y1uVBKSlPEuWNZkkEThcYqivnTNH6ZI+YYMcvESjrXo06CFBV1B+JmaFLFJM8wdYuk3iq5GjKKgi8HmAlqAlJ4pNe3WitmVk7TW1qnpiCKp44dLREJ0NkEHxIpjqmqwLSDVgfMrm8jc5uksGjjNmMomhGaJFhY4MLbV3jpjR8wkR6d9mij0av6ZAwjUviWIh8y3b/D7u3PKTxkV7Kwsc1b7/6c2eVNOinNuYCCR9y8fevsy5y79C5tucyUWVor6YcKOqNwgUKgiGO+3vmU61d/wd/e/xX1N/cJITClYrh5nlff/CG96hQpGh5TDMWy0ETDgifnTCCz//A2LrcMl+eJzSGPH9ziH9feg2bE1msXmF9coG46QqiopwfHLkwRM8MnzUiu5dGD2/bw7pcsnZmjyp7R0QE3rl+le3STy997haDKh7//I4wiW+/8iOfOv06qlohtxscxafKEe7c+oZ3uSd/Ssf+s64iTEV/+62M0t6g1VMHx3OYatEd88N6vuX7tt8SjERe/f4Wti29Qu1mmEbIBKfLk4T2++OwGpYPCKaoGhThyFyFlsoC5gKsWOHvuTV54+ydgp6ibihcv/5TT26/TaJ9EAVnw2XBiiAihqHBaWowRL4BYovTG2qkFekSa1NKpI7uK0y+8xmB+hdy1rG1uUWuJ+AGawJqWmSBoU7O6NKBfBuontcx4h1cipmDxiDTeY0BDY1NEShrzEOYZnnkREaGNQsLTtYZTpecFaQ5YLDp2H92lmxxSlgWSazwYQsTiWL768C9W18LKty8xv7FNf7DCOEGT5SQVBQHIGZ87CpkQD3e48dl1dj79M3l6gJNIjC2yurKBoTQozs/bYRuwuXVOX/guFy//mLH2EQ10CYqijxqklNB4yOP/fsLf3/8lPP43sxxJj0TONUV4GkKaCRi5O5RZ12M6uW97X/yV3bVlNrdfoe6gS5l2FAm9Hv1QMJ084M7H1+DgP8yxL32bAIqTTNtG5JnVDRItqpCjgQSSDqipbGZ1k83nX2I6nXLn7g51XbP+7BrD4ZBvdu+w99VHhHggwSbHchJIAkkzsrK8Bi7hVSAmkgnqKjoLjJOnw5mQ8V5xCE3sUFcQJEoZR/RdgtQevymBLJAFfAZcLkk54/GoRYgdXoVBobQ5ydPylGwEMqbp2L6aaMmgAZD/951Y4n/4koyw2Vi0nQAAAABJRU5ErkJggg==" alt="" />
                 </div>
                 <div class="token-sub-line">
-                  <span class="token-price">82,79 ₽</span>
-                  <span class="token-pct pos">+0.07%</span>
+                  <span class="token-price"><svg class="usd-sm-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13.5" y="0.4" width="3.9" height="6"/><rect x="13.5" y="42" width="3.9" height="5.8"/><path d="M24 16C23.4 12.1 20.1 9.8 15.3 9.8C10.3 9.8 6.9 12.1 6.9 15.8C6.9 19.4 9.9 20.8 16.1 22.3C24 24.2 28.5 26.8 28.5 32.4C28.5 38.7 23.2 42.6 15.1 42.6C6.7 42.6 1.3 38.4 1.2 31.3L5.5 31.3C5.9 35.7 9.7 38.2 15.1 38.2C20.7 38.2 23.9 35.9 23.9 32.5C23.9 28.8 20.9 27.4 14.6 25.9C6.7 24 2.4 21.3 2.4 15.8C2.4 9.6 7.6 5.6 15.4 5.6C23.2 5.6 28.1 9.5 28.3 16Z"/></svg>0,999</span>
+                  <span class="token-pct pos">+0.02%</span>
                 </div>
               </div>
             </div>
             <div class="token-right">
               <div class="token-qty">126,95</div>
-              <div class="token-fiat">10 511,48 ₽</div>
+              <div class="token-fiat"><svg class="usd-sm-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13.5" y="0.4" width="3.9" height="6"/><rect x="13.5" y="42" width="3.9" height="5.8"/><path d="M24 16C23.4 12.1 20.1 9.8 15.3 9.8C10.3 9.8 6.9 12.1 6.9 15.8C6.9 19.4 9.9 20.8 16.1 22.3C24 24.2 28.5 26.8 28.5 32.4C28.5 38.7 23.2 42.6 15.1 42.6C6.7 42.6 1.3 38.4 1.2 31.3L5.5 31.3C5.9 35.7 9.7 38.2 15.1 38.2C20.7 38.2 23.9 35.9 23.9 32.5C23.9 28.8 20.9 27.4 14.6 25.9C6.7 24 2.4 21.3 2.4 15.8C2.4 9.6 7.6 5.6 15.4 5.6C23.2 5.6 28.1 9.5 28.3 16Z"/></svg>126,85</div>
             </div>
           </div>
 
@@ -743,14 +783,14 @@
                   <img class="verified-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAE6klEQVR42j2Vy2+dVxXFf3uf853v3s++fuXabm0TuZHiUjcNSR9q2lKUCkHKAJjBf8cYJoEJRVUGlIi3BE1btaWlJCHOw3Ga1I/7+B7nnM3ADoOtPdlaS1raay1ZHa7jRADIgAkYCpIBIws4X5AzpCiIQaEZsmEmiBh2cotkxDIAHhTMAWCaMclkMiaQcZgobe7RtZmUkvW9StAM1mKWENFjUJ4uPQYWMU74MCCJElVJFCfTMwuzbJw9S6/XY+/ebft67xZBvITgsdgQaFESeoKfRfGIEa3BnAJC0pJWK2uoyDaDX1zn+Ytvce7VS2SF3fu3+Ocffsd456aNHYgdMG/7UlmDZcNUyAbyzMo6UTNZHUZJqzM2PPMdzl+6QqOL0BtSnXqWGk8CnETSaI802Sc3Iw7vfs7NP/2G0DwSSS2qQj7WGARPtgJzs9Zf2uTld35GOdyi0AGNVUyTYi4QY0K8w1dzlFWN18TycB03fcxHH1y1uVBKSlPEuWNZkkEThcYqivnTNH6ZI+YYMcvESjrXo06CFBV1B+JmaFLFJM8wdYuk3iq5GjKKgi8HmAlqAlJ4pNe3WitmVk7TW1qnpiCKp44dLREJ0NkEHxIpjqmqwLSDVgfMrm8jc5uksGjjNmMomhGaJFhY4MLbV3jpjR8wkR6d9mij0av6ZAwjUviWIh8y3b/D7u3PKTxkV7Kwsc1b7/6c2eVNOinNuYCCR9y8fevsy5y79C5tucyUWVor6YcKOqNwgUKgiGO+3vmU61d/wd/e/xX1N/cJITClYrh5nlff/CG96hQpGh5TDMWy0ETDgifnTCCz//A2LrcMl+eJzSGPH9ziH9feg2bE1msXmF9coG46QqiopwfHLkwRM8MnzUiu5dGD2/bw7pcsnZmjyp7R0QE3rl+le3STy997haDKh7//I4wiW+/8iOfOv06qlohtxscxafKEe7c+oZ3uSd/Ssf+s64iTEV/+62M0t6g1VMHx3OYatEd88N6vuX7tt8SjERe/f4Wti29Qu1mmEbIBKfLk4T2++OwGpYPCKaoGhThyFyFlsoC5gKsWOHvuTV54+ydgp6ibihcv/5TT26/TaJ9EAVnw2XBiiAihqHBaWowRL4BYovTG2qkFekSa1NKpI7uK0y+8xmB+hdy1rG1uUWuJ+AGawJqWmSBoU7O6NKBfBuontcx4h1cipmDxiDTeY0BDY1NEShrzEOYZnnkREaGNQsLTtYZTpecFaQ5YLDp2H92lmxxSlgWSazwYQsTiWL768C9W18LKty8xv7FNf7DCOEGT5SQVBQHIGZ87CpkQD3e48dl1dj79M3l6gJNIjC2yurKBoTQozs/bYRuwuXVOX/guFy//mLH2EQ10CYqijxqklNB4yOP/fsLf3/8lPP43sxxJj0TONUV4GkKaCRi5O5RZ12M6uW97X/yV3bVlNrdfoe6gS5l2FAm9Hv1QMJ084M7H1+DgP8yxL32bAIqTTNtG5JnVDRItqpCjgQSSDqipbGZ1k83nX2I6nXLn7g51XbP+7BrD4ZBvdu+w99VHhHggwSbHchJIAkkzsrK8Bi7hVSAmkgnqKjoLjJOnw5mQ8V5xCE3sUFcQJEoZR/RdgtQevymBLJAFfAZcLkk54/GoRYgdXoVBobQ5ydPylGwEMqbp2L6aaMmgAZD/951Y4n/4koyw2Vi0nQAAAABJRU5ErkJggg==" alt="" />
                 </div>
                 <div class="token-sub-line">
-                  <span class="token-price">82,79 ₽</span>
-                  <span class="token-pct pos">+0.07%</span>
+                  <span class="token-price"><svg class="usd-sm-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13.5" y="0.4" width="3.9" height="6"/><rect x="13.5" y="42" width="3.9" height="5.8"/><path d="M24 16C23.4 12.1 20.1 9.8 15.3 9.8C10.3 9.8 6.9 12.1 6.9 15.8C6.9 19.4 9.9 20.8 16.1 22.3C24 24.2 28.5 26.8 28.5 32.4C28.5 38.7 23.2 42.6 15.1 42.6C6.7 42.6 1.3 38.4 1.2 31.3L5.5 31.3C5.9 35.7 9.7 38.2 15.1 38.2C20.7 38.2 23.9 35.9 23.9 32.5C23.9 28.8 20.9 27.4 14.6 25.9C6.7 24 2.4 21.3 2.4 15.8C2.4 9.6 7.6 5.6 15.4 5.6C23.2 5.6 28.1 9.5 28.3 16Z"/></svg>0,999</span>
+                  <span class="token-pct pos">+0.02%</span>
                 </div>
               </div>
             </div>
             <div class="token-right">
               <div class="token-qty">23,74</div>
-              <div class="token-fiat">1 966,32 ₽</div>
+              <div class="token-fiat"><svg class="usd-sm-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13.5" y="0.4" width="3.9" height="6"/><rect x="13.5" y="42" width="3.9" height="5.8"/><path d="M24 16C23.4 12.1 20.1 9.8 15.3 9.8C10.3 9.8 6.9 12.1 6.9 15.8C6.9 19.4 9.9 20.8 16.1 22.3C24 24.2 28.5 26.8 28.5 32.4C28.5 38.7 23.2 42.6 15.1 42.6C6.7 42.6 1.3 38.4 1.2 31.3L5.5 31.3C5.9 35.7 9.7 38.2 15.1 38.2C20.7 38.2 23.9 35.9 23.9 32.5C23.9 28.8 20.9 27.4 14.6 25.9C6.7 24 2.4 21.3 2.4 15.8C2.4 9.6 7.6 5.6 15.4 5.6C23.2 5.6 28.1 9.5 28.3 16Z"/></svg>23,72</div>
             </div>
           </div>
         </div>
@@ -801,6 +841,14 @@
         <button class="close-x" id="closeModalBtn">&times;</button>
       </div>
 
+      <div class="field">
+        <label>Валюта отображения</label>
+        <div class="currency-switch">
+          <button type="button" class="curr-opt" id="currBtnRub">₽ Рубли</button>
+          <button type="button" class="curr-opt active" id="currBtnUsd">$ Доллары</button>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="field">
           <label>Имя кошелька</label>
@@ -825,13 +873,18 @@
 
       <div class="grid-2">
         <div class="field"><label>GRAM (кол-во)</label><input type="number" step="any" id="inGramQty" /></div>
-        <div class="field"><label>GRAM цена (₽)</label><input type="number" step="any" id="inGramPrice" /></div>
+        <div class="field"><label id="lblGramPrice">GRAM цена ($)</label><input type="number" step="any" id="inGramPrice" /></div>
 
         <div class="field"><label>USD₮ TON (кол-во)</label><input type="number" step="any" id="inUsdtTonQty" /></div>
         <div class="field"><label>USDT BSC (кол-во)</label><input type="number" step="any" id="inUsdtBscQty" /></div>
 
-        <div class="field"><label>Курс USDT (₽)</label><input type="number" step="any" id="inUsdtPrice" /></div>
-        <div class="field"><label>Ещё активы (₽)</label><input type="number" step="any" id="inHiddenRub" /></div>
+        <div class="field"><label id="lblUsdtPrice">Цена USDT ($)</label><input type="number" step="any" id="inUsdtPrice" /></div>
+        <div class="field"><label id="lblHidden">Ещё активы ($)</label><input type="number" step="any" id="inHidden" /></div>
+      </div>
+
+      <div class="field">
+        <label>Курс доллара для пересчёта (₽ за 1 $)</label>
+        <input type="number" step="any" id="inUsdRate" />
       </div>
 
       <button class="btn btn-primary" id="saveSettingsBtn">Сохранить</button>
@@ -839,7 +892,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tonkeeper_copy_v3';
+    const STORAGE_KEY = 'tonkeeper_copy_v4';
 
     const ICONS = {
       gram: "data:image/png;base64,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",
@@ -849,26 +902,46 @@
     };
 
     const DEFAULT_STATE = {
+      currency: 'USD',
+      usdRate: 82.86,
       walletName: 'JaoJan',
       address: 'UQB2...4w4M',
       resistance: 0,
       boostGram: 0,
       gramQty: 178.14,
-      gramPrice: 66.73,
-      gramPct: 14.12,
+      gramPriceUsd: 0.80235,
+      gramPct: 11.24,
       usdtTonQty: 126.95,
       usdtBscQty: 23.74,
-      usdtPrice: 82.79,
-      usdtPct: 0.07,
-      hiddenRub: 2605.52
+      usdtPriceUsd: 0.9992,
+      usdtPct: 0.02,
+      hiddenUsd: 31.45
     };
 
     let state = loadState();
+    let modalCurrency = state.currency;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+        const oldRaw = localStorage.getItem('tonkeeper_copy_v3');
+        if (oldRaw) {
+          const prev = JSON.parse(oldRaw);
+          const rate = DEFAULT_STATE.usdRate;
+          return {
+            ...DEFAULT_STATE,
+            walletName: prev.walletName || DEFAULT_STATE.walletName,
+            address: prev.address || DEFAULT_STATE.address,
+            resistance: prev.resistance ?? DEFAULT_STATE.resistance,
+            boostGram: prev.boostGram ?? DEFAULT_STATE.boostGram,
+            gramQty: prev.gramQty ?? DEFAULT_STATE.gramQty,
+            usdtTonQty: prev.usdtTonQty ?? DEFAULT_STATE.usdtTonQty,
+            usdtBscQty: prev.usdtBscQty ?? DEFAULT_STATE.usdtBscQty,
+            hiddenUsd: prev.hiddenRub != null ? Number((prev.hiddenRub / rate).toFixed(2)) : DEFAULT_STATE.hiddenUsd
+          };
+        }
+        return structuredClone(DEFAULT_STATE);
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
@@ -878,23 +951,50 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function fmtRub(val) {
-      const fixed = Number(val).toFixed(2);
+    function splitNum(val, decimals = 2) {
+      const fixed = Number(val).toFixed(decimals);
       const [intPart, fracPart] = fixed.split('.');
       const spaced = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       return { intPart: spaced, fracPart };
     }
 
-    function fmtRubStr(val) {
-      const { intPart, fracPart } = fmtRub(val);
+    const USD_BIG_SVG = '<svg class="usd-bal-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13" y="0.3" width="4.9" height="6.1"/><rect x="13" y="42.1" width="4.9" height="5.8"/><path d="M23.2 16.1C22.7 12.6 19.7 10.7 15.3 10.7C10.7 10.7 7.8 12.7 7.8 15.9C7.8 19 10.4 20.1 16.2 21.5C24.3 23.4 28.8 26.2 28.8 32.3C28.8 38.9 23.4 42.9 15 42.9C6.4 42.9 0.8 38.6 0.7 31.1L6.2 31.1C6.6 35.1 10.1 37.3 15.1 37.3C20.2 37.3 23 35.3 23 32.3C23 29 20.4 27.9 14.4 26.4C6.4 24.5 2.1 21.6 2.1 15.8C2.1 9.4 7.4 5.4 15.4 5.4C23.4 5.4 28.5 9.5 28.7 16.1Z"/></svg>';
+    const USD_SM_SVG = '<svg class="usd-sm-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13.5" y="0.4" width="3.9" height="6"/><rect x="13.5" y="42" width="3.9" height="5.8"/><path d="M24 16C23.4 12.1 20.1 9.8 15.3 9.8C10.3 9.8 6.9 12.1 6.9 15.8C6.9 19.4 9.9 20.8 16.1 22.3C24 24.2 28.5 26.8 28.5 32.4C28.5 38.7 23.2 42.6 15.1 42.6C6.7 42.6 1.3 38.4 1.2 31.3L5.5 31.3C5.9 35.7 9.7 38.2 15.1 38.2C20.7 38.2 23.9 35.9 23.9 32.5C23.9 28.8 20.9 27.4 14.6 25.9C6.7 24 2.4 21.3 2.4 15.8C2.4 9.6 7.6 5.6 15.4 5.6C23.2 5.6 28.1 9.5 28.3 16Z"/></svg>';
+
+    function fmtBalanceHtml(valUsd) {
+      const isUsd = state.currency === 'USD';
+      const val = isUsd ? valUsd : valUsd * state.usdRate;
+      const { intPart, fracPart } = splitNum(val, 2);
+      if (isUsd) {
+        return `${USD_BIG_SVG}${intPart}<span class="balance-frac">,${fracPart}</span>`;
+      }
+      return `${intPart}<span class="balance-frac">,${fracPart}</span> ₽`;
+    }
+
+    function fmtUnitPriceHtml(priceUsd) {
+      const isUsd = state.currency === 'USD';
+      const val = isUsd ? priceUsd : priceUsd * state.usdRate;
+      const decimals = (isUsd && val > 0 && val < 1) ? 3 : 2;
+      const { intPart, fracPart } = splitNum(val, decimals);
+      if (isUsd) {
+        return `${USD_SM_SVG}${intPart},${fracPart}`;
+      }
+      return `${intPart},${fracPart} ₽`;
+    }
+
+    function fmtFiatTotalHtml(valUsd) {
+      const isUsd = state.currency === 'USD';
+      const val = isUsd ? valUsd : valUsd * state.usdRate;
+      const { intPart, fracPart } = splitNum(val, 2);
+      if (isUsd) {
+        return `${USD_SM_SVG}${intPart},${fracPart}`;
+      }
       return `${intPart},${fracPart} ₽`;
     }
 
     function fmtQtyRu(val) {
-      const fixed = Number(val).toFixed(2);
-      const [intPart, fracPart] = fixed.split('.');
-      const spaced = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-      return `${spaced},${fracPart}`;
+      const { intPart, fracPart } = splitNum(val, 2);
+      return `${intPart},${fracPart}`;
     }
 
     function render() {
@@ -908,10 +1008,10 @@
           symbol: 'GRAM',
           badge: '<span class="badge-apy">12,97% APY</span>',
           icon: ICONS.gram,
-          price: state.gramPrice,
+          priceUsd: state.gramPriceUsd,
           pct: state.gramPct,
           qty: state.gramQty,
-          fiat: state.gramQty * state.gramPrice
+          fiatUsd: state.gramQty * state.gramPriceUsd
         });
       }
       if (state.usdtTonQty > 0) {
@@ -919,10 +1019,10 @@
           symbol: 'USD₮',
           badge: '<span class="badge-net">TON</span>',
           icon: ICONS.usdtTon,
-          price: state.usdtPrice,
+          priceUsd: state.usdtPriceUsd,
           pct: state.usdtPct,
           qty: state.usdtTonQty,
-          fiat: state.usdtTonQty * state.usdtPrice
+          fiatUsd: state.usdtTonQty * state.usdtPriceUsd
         });
       }
       if (state.usdtBscQty > 0) {
@@ -930,16 +1030,15 @@
           symbol: 'USDT',
           badge: '<span class="badge-net">BSC</span>',
           icon: ICONS.usdtBsc,
-          price: state.usdtPrice,
+          priceUsd: state.usdtPriceUsd,
           pct: state.usdtPct,
           qty: state.usdtBscQty,
-          fiat: state.usdtBscQty * state.usdtPrice
+          fiatUsd: state.usdtBscQty * state.usdtPriceUsd
         });
       }
 
-      const totalFiat = items.reduce((sum, x) => sum + x.fiat, 0) + Number(state.hiddenRub || 0);
-      const { intPart, fracPart } = fmtRub(totalFiat);
-      document.getElementById('totalBalance').innerHTML = `${intPart}<span class="balance-frac">,${fracPart}</span> ₽`;
+      const totalUsd = items.reduce((sum, x) => sum + x.fiatUsd, 0) + Number(state.hiddenUsd || 0);
+      document.getElementById('totalBalance').innerHTML = fmtBalanceHtml(totalUsd);
 
       const listEl = document.getElementById('tokenList');
       listEl.innerHTML = items.map(it => {
@@ -955,14 +1054,14 @@
                   <img class="verified-img" src="${ICONS.verified}" alt="" />
                 </div>
                 <div class="token-sub-line">
-                  <span class="token-price">${fmtRubStr(it.price)}</span>
+                  <span class="token-price">${fmtUnitPriceHtml(it.priceUsd)}</span>
                   <span class="token-pct ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : ''}${it.pct.toFixed(2)}%</span>
                 </div>
               </div>
             </div>
             <div class="token-right">
               <div class="token-qty">${fmtQtyRu(it.qty)}</div>
-              <div class="token-fiat">${fmtRubStr(it.fiat)}</div>
+              <div class="token-fiat">${fmtFiatTotalHtml(it.fiatUsd)}</div>
             </div>
           </div>
         `;
@@ -970,17 +1069,56 @@
     }
 
     const modal = document.getElementById('settingsModal');
+    const currBtnRub = document.getElementById('currBtnRub');
+    const currBtnUsd = document.getElementById('currBtnUsd');
+
+    function updateModalCurrencyUI(targetCurr, convertInputs) {
+      const rate = parseFloat(document.getElementById('inUsdRate').value) || state.usdRate || 82.86;
+      if (convertInputs && targetCurr !== modalCurrency) {
+        const gEl = document.getElementById('inGramPrice');
+        const uEl = document.getElementById('inUsdtPrice');
+        const hEl = document.getElementById('inHidden');
+        const gVal = parseFloat(gEl.value) || 0;
+        const uVal = parseFloat(uEl.value) || 0;
+        const hVal = parseFloat(hEl.value) || 0;
+        if (targetCurr === 'USD') {
+          gEl.value = Number((gVal / rate).toFixed(5));
+          uEl.value = Number((uVal / rate).toFixed(4));
+          hEl.value = Number((hVal / rate).toFixed(2));
+        } else {
+          gEl.value = Number((gVal * rate).toFixed(2));
+          uEl.value = Number((uVal * rate).toFixed(2));
+          hEl.value = Number((hVal * rate).toFixed(2));
+        }
+      }
+      modalCurrency = targetCurr;
+      const sym = targetCurr === 'USD' ? '$' : '₽';
+      currBtnUsd.classList.toggle('active', targetCurr === 'USD');
+      currBtnRub.classList.toggle('active', targetCurr === 'RUB');
+      document.getElementById('lblGramPrice').textContent = `GRAM цена (${sym})`;
+      document.getElementById('lblUsdtPrice').textContent = `Цена USDT (${sym})`;
+      document.getElementById('lblHidden').textContent = `Ещё активы (${sym})`;
+    }
+
+    currBtnRub.onclick = () => updateModalCurrencyUI('RUB', true);
+    currBtnUsd.onclick = () => updateModalCurrencyUI('USD', true);
+
     function openSettings() {
+      modalCurrency = state.currency;
+      const isUsd = state.currency === 'USD';
+      const rate = state.usdRate || 82.86;
       document.getElementById('inWalletName').value = state.walletName;
       document.getElementById('inAddress').value = state.address;
       document.getElementById('inResistance').value = state.resistance;
       document.getElementById('inBoostGram').value = state.boostGram;
       document.getElementById('inGramQty').value = state.gramQty;
-      document.getElementById('inGramPrice').value = state.gramPrice;
       document.getElementById('inUsdtTonQty').value = state.usdtTonQty;
       document.getElementById('inUsdtBscQty').value = state.usdtBscQty;
-      document.getElementById('inUsdtPrice').value = state.usdtPrice;
-      document.getElementById('inHiddenRub').value = state.hiddenRub;
+      document.getElementById('inUsdRate').value = rate;
+      document.getElementById('inGramPrice').value = isUsd ? state.gramPriceUsd : Number((state.gramPriceUsd * rate).toFixed(2));
+      document.getElementById('inUsdtPrice').value = isUsd ? state.usdtPriceUsd : Number((state.usdtPriceUsd * rate).toFixed(2));
+      document.getElementById('inHidden').value = isUsd ? state.hiddenUsd : Number((state.hiddenUsd * rate).toFixed(2));
+      updateModalCurrencyUI(state.currency, false);
       modal.classList.add('open');
     }
 
@@ -991,16 +1129,31 @@
     modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
 
     document.getElementById('saveSettingsBtn').onclick = () => {
+      const rate = parseFloat(document.getElementById('inUsdRate').value) || 82.86;
+      state.usdRate = rate;
+      state.currency = modalCurrency;
       state.walletName = document.getElementById('inWalletName').value.trim() || 'JaoJan';
       state.address = document.getElementById('inAddress').value.trim() || 'UQB2...4w4M';
       state.resistance = parseFloat(document.getElementById('inResistance').value) || 0;
       state.boostGram = parseFloat(document.getElementById('inBoostGram').value) || 0;
       state.gramQty = parseFloat(document.getElementById('inGramQty').value) || 0;
-      state.gramPrice = parseFloat(document.getElementById('inGramPrice').value) || 66.73;
       state.usdtTonQty = parseFloat(document.getElementById('inUsdtTonQty').value) || 0;
       state.usdtBscQty = parseFloat(document.getElementById('inUsdtBscQty').value) || 0;
-      state.usdtPrice = parseFloat(document.getElementById('inUsdtPrice').value) || 82.79;
-      state.hiddenRub = parseFloat(document.getElementById('inHiddenRub').value) || 0;
+
+      const gIn = parseFloat(document.getElementById('inGramPrice').value) || 0;
+      const uIn = parseFloat(document.getElementById('inUsdtPrice').value) || 0;
+      const hIn = parseFloat(document.getElementById('inHidden').value) || 0;
+
+      if (modalCurrency === 'USD') {
+        state.gramPriceUsd = gIn;
+        state.usdtPriceUsd = uIn;
+        state.hiddenUsd = hIn;
+      } else {
+        state.gramPriceUsd = gIn / rate;
+        state.usdtPriceUsd = uIn / rate;
+        state.hiddenUsd = hIn / rate;
+      }
+
       saveState();
       render();
       modal.classList.remove('open');
