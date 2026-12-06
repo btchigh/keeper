@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Tonkeeper" />
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="manifest.json" />
@@ -42,13 +42,19 @@
       user-select: none;
     }
 
-    html, body {
+    html {
+      height: 100%;
+      background: var(--bg);
+    }
+
+    body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
       font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
       height: 100%;
+      min-height: 100dvh;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -100,7 +106,7 @@
 
     /* Top Header */
     header {
-      padding: calc(env(safe-area-inset-top, 14px) + 8px) 18px 6px;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 6px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
@@ -153,7 +159,7 @@
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 18px 92px;
+      padding: 14px 18px 14px;
       -webkit-overflow-scrolling: touch;
       transition: transform 0.2s ease;
     }
@@ -165,7 +171,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      margin: 12px 0 28px;
+      margin: 10px 0 24px;
     }
 
     .balance-line {
@@ -216,7 +222,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin: 0 4px 28px;
+      margin: 0 4px 22px;
     }
 
     .action-item {
@@ -254,7 +260,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       cursor: pointer;
     }
     .resistance-card:active { background: var(--card-active); }
@@ -475,19 +481,12 @@
 
     /* Bottom Navigation */
     nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      flex-shrink: 0;
       width: 100%;
-      max-width: 430px;
-      background: rgba(8, 8, 10, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      background: #000000;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 8px 8px calc(env(safe-area-inset-bottom, 12px) + 6px);
+      padding: 10px 8px max(22px, calc(env(safe-area-inset-bottom, 22px) - 8px));
       z-index: 20;
     }
 
@@ -1043,6 +1042,23 @@
       pulling = false;
       if (diff > 70) triggerRefresh();
     });
+
+    function fixIosStandaloneHeight() {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none;';
+      document.body.appendChild(probe);
+      const sat = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+      probe.remove();
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      if (isStandalone && sat > 20 && window.screen.height > window.innerHeight + 20) {
+        const fullH = Math.min(window.screen.height, window.innerHeight + Math.round(sat));
+        document.documentElement.style.height = fullH + 'px';
+        document.body.style.height = fullH + 'px';
+        document.querySelector('.app').style.height = fullH + 'px';
+      }
+    }
+    fixIosStandaloneHeight();
+    window.addEventListener('resize', fixIosStandaloneHeight);
 
     render();
   </script>
