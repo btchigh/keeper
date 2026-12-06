@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tonkeeper" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Tonkeeper</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #15151a;
+      --card-2: #1e1e24;
+      --card-active: #25252d;
+      --text: #ffffff;
+      --muted: #8a8a93;
+      --purple: #b89aff;
+      --blue: #45a2f8;
+      --green: #39cc83;
+      --green-bg: rgba(57, 204, 131, 0.14);
+      --red: #ff4766;
+      --gold: #eab308;
+      --gold-bg: rgba(234, 179, 8, 0.14);
+      --divider: rgba(255, 255, 255, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* Pull to refresh */
+    .ptr-indicator {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 12px) + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-40px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      opacity: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .ptr-indicator.visible {
+      transform: translateX(-50%) translateY(8px);
+      opacity: 1;
+    }
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(69, 162, 248, 0.25);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Top Header */
+    header {
+      padding: calc(env(safe-area-inset-top, 14px) + 10px) 16px 8px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #a0a0aa;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { color: #fff; }
+
+    .wallet-pill {
+      background: var(--purple);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      height: 40px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 12px rgba(184, 154, 255, 0.2);
+    }
+    .wallet-pill:active { opacity: 0.9; }
+
+    /* Main Scroll */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 96px;
+      -webkit-overflow-scrolling: touch;
+      transition: transform 0.2s ease;
+    }
+    main::-webkit-scrollbar { display: none; }
+
+    /* Balance Section — stacked vertically */
+    .balance-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: 10px 0 26px;
+    }
+
+    .balance-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .balance-amount {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .balance-frac {
+      font-size: 28px;
+      font-weight: 700;
+      color: #e4e4e7;
+    }
+
+    .battery-badge {
+      width: 22px;
+      height: 30px;
+      border-radius: 6px;
+      background: #1a1d24;
+      border: 1.5px solid #2a303d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 2px;
+    }
+    .battery-badge::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      width: 8px;
+      height: 3px;
+      border-radius: 2px 2px 0 0;
+      background: #2a303d;
+    }
+
+    .address-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* 4 Circular Action Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 0 6px 26px;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .action-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #1d1d22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+    .action-item:active .action-circle { background: #292932; }
+
+    .action-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #9e9ea8;
+    }
+
+    /* Resistance Banner */
+    .resistance-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+    .resistance-card:active { background: var(--card-active); }
+
+    .res-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .res-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #facc15, #ca8a04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #422006;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .res-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .res-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .res-pill {
+      background: var(--gold-bg);
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Crypto Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 12px;
+    }
+
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .manage-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Crypto Card Container */
+    .crypto-card {
+      background: var(--card);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .token-row {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .token-row::after {
+      content: "";
+      position: absolute;
+      left: 72px;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--divider);
+    }
+
+    .token-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .token-icon-box {
+      width: 44px;
+      height: 44px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .token-main-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .token-sub-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .token-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .token-top-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .token-symbol {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badge-apy {
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .badge-net {
+      background: #25252d;
+      color: #a1a1aa;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .verified-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .token-sub-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .token-price { color: var(--muted); }
+    .token-pct.pos { color: var(--green); }
+    .token-pct.neg { color: var(--red); }
+
+    .token-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .token-qty {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .token-fiat {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* More Assets Row */
+    .more-assets-row {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .more-assets-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .mini-stack {
+      display: flex;
+      align-items: center;
+      width: 44px;
+    }
+    .mini-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--card);
+    }
+    .mini-dot:last-child { margin-left: -8px; }
+
+    .more-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: rgba(10, 10, 12, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 8px calc(env(safe-area-inset-bottom, 12px) + 6px);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #7c7c86;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--blue); }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #16161b;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      border-top: 1px solid var(--divider);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { margin: 0; font-size: 18px; }
+    .close-x {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      background: #23232b;
+      border: 1px solid var(--divider);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      user-select: text;
+    }
+    .field input:focus { border-color: var(--blue); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="ptr-indicator" id="ptrIndicator">
+      <div class="spinner"></div>
+      <span>Обновление...</span>
+    </div>
+
+    <header>
+      <div class="header-left">
+        <button class="icon-btn" aria-label="QR">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+            <line x1="7" y1="12" x2="17" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="wallet-pill" id="walletPillBtn">
+        <svg width="18" height="16" viewBox="0 0 24 20" fill="currentColor">
+          <rect x="2" y="2" width="20" height="16" rx="4" fill="#ffffff"/>
+          <rect x="2" y="6" width="20" height="2.5" fill="#b89aff"/>
+        </svg>
+        <span id="walletNameEl">JaoJan</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+      <div class="header-right">
+        <button class="icon-btn" aria-label="История">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="gearBtn" aria-label="Настройки">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="scrollArea">
+      <section class="balance-wrap">
+        <div class="balance-line">
+          <div class="balance-amount" id="totalBalance">26 968<span class="balance-frac">,43</span> ₽</div>
+          <div class="battery-badge">
+            <svg width="11" height="14" viewBox="0 0 24 24" fill="#45a2f8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+        </div>
+        <div class="address-row" id="addressBtn">
+          <span id="addressEl">UQB2...4w4M</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/>
+          </svg>
+        </div>
+      </section>
+
+      <section class="actions-row">
+        <div class="action-item">
+          <div class="action-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </div>
+          <span class="action-label">Отправить</span>
+        </div>
+        <div class="action-item">
+          <div class="action-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+          </div>
+          <span class="action-label">Купить</span>
+        </div>
+        <div class="action-item">
+          <div class="action-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
+          </div>
+          <span class="action-label">Обменять</span>
+        </div>
+        <div class="action-item">
+          <div class="action-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-4 4m4-4 4 4"/><line x1="6" y1="19" x2="6" y2="15"/><line x1="18" y1="19" x2="18" y2="12"/></svg>
+          </div>
+          <span class="action-label">Застейкать</span>
+        </div>
+      </section>
+
+      <div class="resistance-card" id="resistanceBtn">
+        <div class="res-left">
+          <div class="res-icon">Ω</div>
+          <span class="res-title">Resistance</span>
+        </div>
+        <div class="res-right">
+          <span class="res-pill" id="resValEl">0 Ω</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#63636e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div class="section-title">
+          <span>Крипто</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <button class="manage-btn" id="manageBtn">
+          <span>Управлять</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8"/><circle cx="15" cy="8" r="2" fill="#000"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="16" r="2" fill="#000"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="crypto-card">
+        <div id="tokenList">
+          <!-- Pre-rendered fallback tokens (visible even in iOS Quick Look without JS) -->
+          <div class="token-row">
+            <div class="token-left">
+              <div class="token-icon-box">
+                <div class="token-main-icon" style="background:#3898ec;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff">
+                    <path d="M6.5 4h11c1.3 0 2.1 1.4 1.4 2.5l-5.5 12.2c-.6 1.1-2.2 1.1-2.8 0L5.1 6.5C4.4 5.4 5.2 4 6.5 4z"/>
+                    <path d="M13.5 7.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7z" fill="#3898ec"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="token-meta">
+                <div class="token-top-line">
+                  <span class="token-symbol">GRAM</span>
+                  <span class="badge-apy">12,97% APY</span>
+                  <svg class="verified-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 1.8 3-.3 1.2 2.7 2.7 1.2-.3 3L22.8 12 21 14.4l.3 3-2.7 1.2-1.2 2.7-3-.3L12 22.8 9.6 21l-3 .3-1.2-2.7-2.7-1.2.3-3L1.2 12 3 9.6l-.3-3 2.7-1.2L6.6 2.7l3 .3L12 2z" fill="#45a2f8"/><path d="M8.5 12.3l2.3 2.3 4.8-5" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="token-sub-line">
+                  <span class="token-price">66,73 ₽</span>
+                  <span class="token-pct pos">+14.12%</span>
+                </div>
+              </div>
+            </div>
+            <div class="token-right">
+              <div class="token-qty">178,14</div>
+              <div class="token-fiat">11 888,47 ₽</div>
+            </div>
+          </div>
+
+          <div class="token-row">
+            <div class="token-left">
+              <div class="token-icon-box">
+                <div class="token-main-icon" style="background:#26a17b;">
+                  <svg width="26" height="26" viewBox="0 0 32 32" fill="#ffffff"><path d="M17.9 17.4v-.02c-.1.01-.7.04-1.9.04-1 0-1.7-.03-1.9-.04v.03c-3.8-.17-6.6-.83-6.6-1.62 0-.79 2.8-1.45 6.6-1.62v2.58c.2.02.9.06 1.9.06 1.2 0 1.8-.05 1.9-.06v-2.58c3.8.17 6.6.83 6.6 1.62 0 .79-2.8 1.45-6.6 1.62zm0-3.5V11.6h5.3V8.2H8.8v3.4h5.3v2.3c-4.3.2-7.5 1.05-7.5 2.08 0 1.03 3.2 1.88 7.5 2.08v7.44h3.8v-7.44c4.3-.2 7.5-1.05 7.5-2.08 0-1.03-3.2-1.88-7.5-2.08z"/></svg>
+                </div>
+                <div class="token-sub-badge" style="background:#0098ea;">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 6h14l-7 13L5 6z"/></svg>
+                </div>
+              </div>
+              <div class="token-meta">
+                <div class="token-top-line">
+                  <span class="token-symbol">USD₮</span>
+                  <span class="badge-net">TON</span>
+                  <svg class="verified-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 1.8 3-.3 1.2 2.7 2.7 1.2-.3 3L22.8 12 21 14.4l.3 3-2.7 1.2-1.2 2.7-3-.3L12 22.8 9.6 21l-3 .3-1.2-2.7-2.7-1.2.3-3L1.2 12 3 9.6l-.3-3 2.7-1.2L6.6 2.7l3 .3L12 2z" fill="#45a2f8"/><path d="M8.5 12.3l2.3 2.3 4.8-5" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="token-sub-line">
+                  <span class="token-price">82,79 ₽</span>
+                  <span class="token-pct pos">+0.07%</span>
+                </div>
+              </div>
+            </div>
+            <div class="token-right">
+              <div class="token-qty">126,95</div>
+              <div class="token-fiat">10 511,48 ₽</div>
+            </div>
+          </div>
+
+          <div class="token-row">
+            <div class="token-left">
+              <div class="token-icon-box">
+                <div class="token-main-icon" style="background:#26a17b;">
+                  <svg width="26" height="26" viewBox="0 0 32 32" fill="#ffffff"><path d="M17.9 17.4v-.02c-.1.01-.7.04-1.9.04-1 0-1.7-.03-1.9-.04v.03c-3.8-.17-6.6-.83-6.6-1.62 0-.79 2.8-1.45 6.6-1.62v2.58c.2.02.9.06 1.9.06 1.2 0 1.8-.05 1.9-.06v-2.58c3.8.17 6.6.83 6.6 1.62 0 .79-2.8 1.45-6.6 1.62zm0-3.5V11.6h5.3V8.2H8.8v3.4h5.3v2.3c-4.3.2-7.5 1.05-7.5 2.08 0 1.03 3.2 1.88 7.5 2.08v7.44h3.8v-7.44c4.3-.2 7.5-1.05 7.5-2.08 0-1.03-3.2-1.88-7.5-2.08z"/></svg>
+                </div>
+                <div class="token-sub-badge" style="background:#f3ba2f;">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="#181a20"><polygon points="12 3 16 7 12 11 8 7"/><polygon points="12 13 16 17 12 21 8 17"/><polygon points="5 10 9 14 5 18 1 14"/><polygon points="19 10 23 14 19 18 15 14"/></svg>
+                </div>
+              </div>
+              <div class="token-meta">
+                <div class="token-top-line">
+                  <span class="token-symbol">USDT</span>
+                  <span class="badge-net">BSC</span>
+                  <svg class="verified-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 1.8 3-.3 1.2 2.7 2.7 1.2-.3 3L22.8 12 21 14.4l.3 3-2.7 1.2-1.2 2.7-3-.3L12 22.8 9.6 21l-3 .3-1.2-2.7-2.7-1.2.3-3L1.2 12 3 9.6l-.3-3 2.7-1.2L6.6 2.7l3 .3L12 2z" fill="#45a2f8"/><path d="M8.5 12.3l2.3 2.3 4.8-5" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="token-sub-line">
+                  <span class="token-price">82,79 ₽</span>
+                  <span class="token-pct pos">+0.07%</span>
+                </div>
+              </div>
+            </div>
+            <div class="token-right">
+              <div class="token-qty">23,74</div>
+              <div class="token-fiat">1 966,32 ₽</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="more-assets-row" id="moreAssetsBtn">
+          <div class="more-assets-left">
+            <div class="mini-stack">
+              <div class="mini-dot" style="background:#26a17b;color:#fff;font-size:11px;font-weight:800;">₮</div>
+              <div class="mini-dot" style="background:#2775ca;color:#fff;font-size:11px;font-weight:800;">$</div>
+            </div>
+            <div class="more-label">
+              <span>Ещё активы</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a8a93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#8a8a93">
+            <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+          </svg>
+        </div>
+      </div>
+    </main>
+
+    <nav>
+      <div class="nav-btn active">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7zm14 4a1.5 1.5 0 1 0 0 3h3v-3h-3z"/>
+        </svg>
+        <span>Кошелёк</span>
+      </div>
+      <div class="nav-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+        </svg>
+        <span>Трейд</span>
+      </div>
+      <div class="nav-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"/>
+        </svg>
+        <span>Браузер</span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Настройки Tonkeeper</h2>
+        <button class="close-x" id="closeModalBtn">&times;</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Имя кошелька</label>
+          <input type="text" id="inWalletName" />
+        </div>
+        <div class="field">
+          <label>Адрес</label>
+          <input type="text" id="inAddress" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Resistance (Ω)</label>
+          <input type="number" step="any" id="inResistance" />
+        </div>
+        <div class="field">
+          <label>+GRAM при свайпе вниз</label>
+          <input type="number" step="any" id="inBoostGram" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>GRAM (кол-во)</label><input type="number" step="any" id="inGramQty" /></div>
+        <div class="field"><label>GRAM цена (₽)</label><input type="number" step="any" id="inGramPrice" /></div>
+
+        <div class="field"><label>USD₮ TON (кол-во)</label><input type="number" step="any" id="inUsdtTonQty" /></div>
+        <div class="field"><label>USDT BSC (кол-во)</label><input type="number" step="any" id="inUsdtBscQty" /></div>
+
+        <div class="field"><label>Курс USDT (₽)</label><input type="number" step="any" id="inUsdtPrice" /></div>
+        <div class="field"><label>TON (кол-во, 0=скрыть)</label><input type="number" step="any" id="inTonQty" /></div>
+      </div>
+
+      <button class="btn btn-primary" id="saveSettingsBtn">Сохранить</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tonkeeper_larp_v2';
+
+    const DEFAULT_STATE = {
+      walletName: 'JaoJan',
+      address: 'UQB2...4w4M',
+      resistance: 0,
+      boostGram: 0,
+      gramQty: 178.14,
+      gramPrice: 66.73,
+      gramPct: 14.12,
+      usdtTonQty: 126.95,
+      usdtBscQty: 23.74,
+      usdtPrice: 82.79,
+      usdtPct: 0.07,
+      tonQty: 0,
+      tonPrice: 435.50,
+      tonPct: 3.45
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function fmtRub(val) {
+      const fixed = Number(val).toFixed(2);
+      const [intPart, fracPart] = fixed.split('.');
+      const spaced = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return { intPart: spaced, fracPart };
+    }
+
+    function fmtRubStr(val) {
+      const { intPart, fracPart } = fmtRub(val);
+      return `${intPart},${fracPart} ₽`;
+    }
+
+    function fmtQtyRu(val) {
+      const num = Number(val);
+      const fixed = num.toFixed(2);
+      const [intPart, fracPart] = fixed.split('.');
+      const spaced = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${spaced},${fracPart}`;
+    }
+
+    const VERIFIED_SVG = `
+      <svg class="verified-icon" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2l2.4 1.8 3-.3 1.2 2.7 2.7 1.2-.3 3L22.8 12 21 14.4l.3 3-2.7 1.2-1.2 2.7-3-.3L12 22.8 9.6 21l-3 .3-1.2-2.7-2.7-1.2.3-3L1.2 12 3 9.6l-.3-3 2.7-1.2L6.6 2.7l3 .3L12 2z" fill="#45a2f8"/>
+        <path d="M8.5 12.3l2.3 2.3 4.8-5" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+    const GRAM_ICON = `
+      <div class="token-main-icon" style="background:#3898ec;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff">
+          <path d="M6.5 4h11c1.3 0 2.1 1.4 1.4 2.5l-5.5 12.2c-.6 1.1-2.2 1.1-2.8 0L5.1 6.5C4.4 5.4 5.2 4 6.5 4z"/>
+          <path d="M13.5 7.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7z" fill="#3898ec"/>
+        </svg>
+      </div>`;
+
+    const TON_ICON = `
+      <div class="token-main-icon" style="background:#0098ea;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round">
+          <path d="M5.5 6.5h13L12 19 5.5 6.5z"/><line x1="12" y1="6.5" x2="12" y2="19"/>
+        </svg>
+      </div>`;
+
+    const USDT_BASE = `
+      <div class="token-main-icon" style="background:#26a17b;">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="#ffffff">
+          <path d="M17.9 17.4v-.02c-.1.01-.7.04-1.9.04-1 0-1.7-.03-1.9-.04v.03c-3.8-.17-6.6-.83-6.6-1.62 0-.79 2.8-1.45 6.6-1.62v2.58c.2.02.9.06 1.9.06 1.2 0 1.8-.05 1.9-.06v-2.58c3.8.17 6.6.83 6.6 1.62 0 .79-2.8 1.45-6.6 1.62zm0-3.5V11.6h5.3V8.2H8.8v3.4h5.3v2.3c-4.3.2-7.5 1.05-7.5 2.08 0 1.03 3.2 1.88 7.5 2.08v7.44h3.8v-7.44c4.3-.2 7.5-1.05 7.5-2.08 0-1.03-3.2-1.88-7.5-2.08z"/>
+        </svg>
+      </div>`;
+
+    const TON_BADGE = `
+      <div class="token-sub-badge" style="background:#0098ea;">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 6h14l-7 13L5 6z"/></svg>
+      </div>`;
+
+    const BSC_BADGE = `
+      <div class="token-sub-badge" style="background:#f3ba2f;">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="#181a20"><polygon points="12 3 16 7 12 11 8 7"/><polygon points="12 13 16 17 12 21 8 17"/><polygon points="5 10 9 14 5 18 1 14"/><polygon points="19 10 23 14 19 18 15 14"/></svg>
+      </div>`;
+
+    function render() {
+      document.getElementById('walletNameEl').textContent = state.walletName;
+      document.getElementById('addressEl').textContent = state.address;
+      document.getElementById('resValEl').textContent = `${state.resistance} Ω`;
+
+      const items = [];
+      if (state.tonQty > 0) {
+        items.push({ symbol: 'TON', badge: '', icon: TON_ICON, price: state.tonPrice, pct: state.tonPct, qty: state.tonQty, fiat: state.tonQty * state.tonPrice });
+      }
+      if (state.gramQty > 0) {
+        items.push({ symbol: 'GRAM', badge: `<span class="badge-apy">12,97% APY</span>`, icon: GRAM_ICON, price: state.gramPrice, pct: state.gramPct, qty: state.gramQty, fiat: state.gramQty * state.gramPrice });
+      }
+      if (state.usdtTonQty > 0) {
+        items.push({ symbol: 'USD₮', badge: `<span class="badge-net">TON</span>`, icon: USDT_BASE + TON_BADGE, price: state.usdtPrice, pct: state.usdtPct, qty: state.usdtTonQty, fiat: state.usdtTonQty * state.usdtPrice });
+      }
+      if (state.usdtBscQty > 0) {
+        items.push({ symbol: 'USDT', badge: `<span class="badge-net">BSC</span>`, icon: USDT_BASE + BSC_BADGE, price: state.usdtPrice, pct: state.usdtPct, qty: state.usdtBscQty, fiat: state.usdtBscQty * state.usdtPrice });
+      }
+
+      const totalFiat = items.reduce((sum, x) => sum + x.fiat, 0);
+      const { intPart, fracPart } = fmtRub(totalFiat);
+      document.getElementById('totalBalance').innerHTML = `${intPart}<span class="balance-frac">,${fracPart}</span> ₽`;
+
+      const listEl = document.getElementById('tokenList');
+      listEl.innerHTML = items.map(it => {
+        const isPos = it.pct >= 0;
+        return `
+          <div class="token-row">
+            <div class="token-left">
+              <div class="token-icon-box">${it.icon}</div>
+              <div class="token-meta">
+                <div class="token-top-line">
+                  <span class="token-symbol">${it.symbol}</span>
+                  ${it.badge}
+                  ${VERIFIED_SVG}
+                </div>
+                <div class="token-sub-line">
+                  <span class="token-price">${fmtRubStr(it.price)}</span>
+                  <span class="token-pct ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : ''}${it.pct.toFixed(2)}%</span>
+                </div>
+              </div>
+            </div>
+            <div class="token-right">
+              <div class="token-qty">${fmtQtyRu(it.qty)}</div>
+              <div class="token-fiat">${fmtRubStr(it.fiat)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Settings Modal
+    const modal = document.getElementById('settingsModal');
+    function openSettings() {
+      document.getElementById('inWalletName').value = state.walletName;
+      document.getElementById('inAddress').value = state.address;
+      document.getElementById('inResistance').value = state.resistance;
+      document.getElementById('inBoostGram').value = state.boostGram;
+      document.getElementById('inGramQty').value = state.gramQty;
+      document.getElementById('inGramPrice').value = state.gramPrice;
+      document.getElementById('inUsdtTonQty').value = state.usdtTonQty;
+      document.getElementById('inUsdtBscQty').value = state.usdtBscQty;
+      document.getElementById('inUsdtPrice').value = state.usdtPrice;
+      document.getElementById('inTonQty').value = state.tonQty;
+      modal.classList.add('open');
+    }
+
+    document.getElementById('walletPillBtn').onclick = openSettings;
+    document.getElementById('gearBtn').onclick = openSettings;
+    document.getElementById('manageBtn').onclick = openSettings;
+    document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.walletName = document.getElementById('inWalletName').value.trim() || 'JaoJan';
+      state.address = document.getElementById('inAddress').value.trim() || 'UQB2...4w4M';
+      state.resistance = parseFloat(document.getElementById('inResistance').value) || 0;
+      state.boostGram = parseFloat(document.getElementById('inBoostGram').value) || 0;
+      state.gramQty = parseFloat(document.getElementById('inGramQty').value) || 0;
+      state.gramPrice = parseFloat(document.getElementById('inGramPrice').value) || 66.73;
+      state.usdtTonQty = parseFloat(document.getElementById('inUsdtTonQty').value) || 0;
+      state.usdtBscQty = parseFloat(document.getElementById('inUsdtBscQty').value) || 0;
+      state.usdtPrice = parseFloat(document.getElementById('inUsdtPrice').value) || 82.79;
+      state.tonQty = parseFloat(document.getElementById('inTonQty').value) || 0;
+      saveState();
+      render();
+      modal.classList.remove('open');
+    };
+
+    // Pull to refresh
+    const scrollArea = document.getElementById('scrollArea');
+    let startY = 0;
+    let pulling = false;
+
+    function triggerRefresh() {
+      const ptr = document.getElementById('ptrIndicator');
+      ptr.classList.add('visible');
+      if (state.boostGram && state.boostGram !== 0) {
+        state.gramQty = Math.max(0, state.gramQty + state.boostGram);
+        saveState();
+        render();
+      }
+      setTimeout(() => ptr.classList.remove('visible'), 600);
+    }
+
+    scrollArea.addEventListener('touchstart', (e) => {
+      if (scrollArea.scrollTop === 0) {
+        startY = e.touches[0].clientY;
+        pulling = true;
+      }
+    }, { passive: true });
+
+    scrollArea.addEventListener('touchmove', (e) => {
+      if (!pulling) return;
+      const diff = e.touches[0].clientY - startY;
+      if (diff > 0 && diff < 120) {
+        scrollArea.style.transform = `translateY(${diff * 0.45}px)`;
+      }
+    }, { passive: true });
+
+    scrollArea.addEventListener('touchend', (e) => {
+      if (!pulling) return;
+      const diff = e.changedTouches[0].clientY - startY;
+      scrollArea.style.transform = '';
+      pulling = false;
+      if (diff > 70) triggerRefresh();
+    });
+
+    render();
+  </script>
+</body>
+</html>
