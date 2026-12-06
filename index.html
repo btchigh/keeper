@@ -42,19 +42,14 @@
       user-select: none;
     }
 
-    html {
-      height: 100%;
-      background: var(--bg);
-    }
-
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
       font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
-      height: 100%;
-      min-height: 100dvh;
+      height: 100dvh;
+      min-height: 100%;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -159,7 +154,7 @@
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 38px 18px 14px;
+      padding: 32px 18px 10px;
       -webkit-overflow-scrolling: touch;
       transition: transform 0.2s ease;
     }
@@ -257,11 +252,11 @@
     .resistance-card {
       background: var(--card);
       border-radius: 18px;
-      padding: 14px 16px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 32px;
+      margin-bottom: 26px;
       cursor: pointer;
     }
     .resistance-card:active { background: var(--card-active); }
@@ -305,7 +300,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 0 2px 15px;
+      margin: 0 2px 12px;
     }
 
     .section-title {
@@ -484,10 +479,10 @@
     nav {
       flex-shrink: 0;
       width: 100%;
-      background: #000000;
+      background: var(--bg);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 10px 8px max(26px, calc(env(safe-area-inset-bottom, 26px) - 4px));
+      padding: 8px 8px calc(env(safe-area-inset-bottom, 16px) + 6px);
       z-index: 20;
     }
 
@@ -667,7 +662,7 @@
     <main id="scrollArea">
       <section class="balance-wrap">
         <div class="balance-line">
-          <div class="balance-amount" id="totalBalance"><svg class="usd-bal-svg" viewBox="0 0 30 48" fill="currentColor" aria-hidden="true"><rect x="13" y="0.3" width="4.9" height="6.1"/><rect x="13" y="42.1" width="4.9" height="5.8"/><path d="M23.2 16.1C22.7 12.6 19.7 10.7 15.3 10.7C10.7 10.7 7.8 12.7 7.8 15.9C7.8 19 10.4 20.1 16.2 21.5C24.3 23.4 28.8 26.2 28.8 32.3C28.8 38.9 23.4 42.9 15 42.9C6.4 42.9 0.8 38.6 0.7 31.1L6.2 31.1C6.6 35.1 10.1 37.3 15.1 37.3C20.2 37.3 23 35.3 23 32.3C23 29 20.4 27.9 14.4 26.4C6.4 24.5 2.1 21.6 2.1 15.8C2.1 9.4 7.4 5.4 15.4 5.4C23.4 5.4 28.5 9.5 28.7 16.1Z"/></svg>324<span class="balance-frac">,95</span></div>
+          <div class="balance-amount" id="totalBalance">26 806<span class="balance-frac">,66</span> ₽</div>
           <img class="battery-img" src="data:image/png;base64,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" alt="" />
         </div>
         <div class="address-row" id="addressBtn">
@@ -1196,23 +1191,6 @@
       pulling = false;
       if (diff > 70) triggerRefresh();
     });
-
-    function fixIosStandaloneHeight() {
-      const probe = document.createElement('div');
-      probe.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none;';
-      document.body.appendChild(probe);
-      const sat = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-      probe.remove();
-      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-      if (isStandalone && sat > 20 && window.screen.height > window.innerHeight + 20) {
-        const fullH = Math.min(window.screen.height, window.innerHeight + Math.round(sat));
-        document.documentElement.style.height = fullH + 'px';
-        document.body.style.height = fullH + 'px';
-        document.querySelector('.app').style.height = fullH + 'px';
-      }
-    }
-    fixIosStandaloneHeight();
-    window.addEventListener('resize', fixIosStandaloneHeight);
 
     render();
   </script>
